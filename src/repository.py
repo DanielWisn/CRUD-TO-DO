@@ -1,6 +1,5 @@
-import json
 from flask import current_app
-from src.models import Task , User
+from src.models import Task, User
 
 class TaskRepository:
     @staticmethod
@@ -19,3 +18,18 @@ class TaskRepository:
         new_task = Task(**task_kwargs)
         current_app._session.add(new_task)
         current_app._session.commit()
+
+    @staticmethod
+    def get_tasks() -> list[dict]:
+        tasks = Task.query.all()
+        tasks_list = []
+        for task in tasks:
+            tasks_list.append({
+                "task_name": task.task_name,
+                "user_id": task.user_id,
+                "created_at": task.created_at.isoformat(),
+                "status": task.status.value,
+                "due_date": task.due_date.isoformat(),
+                "priority": task.priority.value,
+            })
+        return tasks_list

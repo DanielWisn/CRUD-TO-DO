@@ -46,11 +46,11 @@ app = AppFlask(__name__, settings=settings)
 
 # @app.get("/hello")
 # def hello_database() -> None:
-#     user = User(username="Test",role="Admin")
-#     # task = Task(task_name="test",user_id=2,due_date="2025-10-13")
-#     # current_app._session.add(task)
-#     current_app._session.add(user)
-#     current_app._session.commit()
+    # user = User(username="Test",role="Admin")
+    # task = Task(task_name="test",user_id=1,due_date="2025-10-13")
+    # current_app._session.add(task)
+    # current_app._session.add(user)
+    # current_app._session.commit()
 
 @app.post("/addtask")
 def add_task() -> HTTPStatus:
@@ -61,5 +61,15 @@ def add_task() -> HTTPStatus:
         return jsonify(),HTTPStatus.BAD_REQUEST
     else:
         return jsonify(),HTTPStatus.ACCEPTED
+    
+@app.get("/gettasks")
+def get_tasks() -> HTTPStatus:
+    repository = TaskRepository()
+    controller = TaskController(repository=repository)
+    data = controller.get_tasks()
+    if data == ValueError:
+        return jsonify(),HTTPStatus.BAD_REQUEST
+    else:
+        return data, HTTPStatus.OK
 
 app.run(host="localhost", port=8080, debug=True)

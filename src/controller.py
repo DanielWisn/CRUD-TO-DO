@@ -37,3 +37,6 @@ class TaskController:
             return ValueError
         
         self._repository.add_task(task,add_priority,add_status)
+
+    def get_tasks(self) -> list[dict]:
+        return self._repository.get_tasks()
