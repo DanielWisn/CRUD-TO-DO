@@ -1,0 +1,21 @@
+import json
+from flask import current_app
+from src.models import Task , User
+
+class TaskRepository:
+    @staticmethod
+    def add_task(task: dict, priority: bool = False, status: bool = False) -> None:
+        task_kwargs = {
+            "task_name": task["task_name"],
+            "user_id": task["user_id"],
+            "due_date": task["due_date"]
+        }
+
+        if priority:
+            task_kwargs["priority"] = task["priority"]
+        if status:
+            task_kwargs["status"] = task["status"]
+
+        new_task = Task(**task_kwargs)
+        current_app._session.add(new_task)
+        current_app._session.commit()

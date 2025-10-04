@@ -1,10 +1,13 @@
 from typing import Any
-from flask import Flask, current_app
+from flask import Flask, current_app, jsonify, request
 from sqlalchemy import create_engine
 from dataclasses import dataclass
 from sqlalchemy.orm import scoped_session, sessionmaker
+from http import HTTPStatus
 
 from models import Base, User, Task
+from controller import TaskController
+from repository import TaskRepository
 
 @dataclass
 class Settings:
@@ -41,12 +44,22 @@ settings = Settings(
 
 app = AppFlask(__name__, settings=settings)
 
-@app.get("/hello")
-def hello_database() -> None:
-    user = User(id=1,username="AdamMickiewicz",role="Poeta")
-    task = Task(id=1,task_name="Dziady 1",user_id=1,due_date="2025-10-13")
-    current_app._session.add(task)
-    current_app._session.add(user)
-    current_app._session.commit()
+# @app.get("/hello")
+# def hello_database() -> None:
+#     user = User(username="Test",role="Admin")
+#     # task = Task(task_name="test",user_id=2,due_date="2025-10-13")
+#     # current_app._session.add(task)
+#     current_app._session.add(user)
+#     current_app._session.commit()
+
+@app.post("/addtask")
+def add_task() -> HTTPStatus:
+    repository = TaskRepository()
+    controller = TaskController(repository=repository)
+    task = request.json
+    if controller.add_task(task) == ValueError:
+        return jsonify(),HTTPStatus.BAD_REQUEST
+    else:
+        return jsonify(),HTTPStatus.ACCEPTED
 
 app.run(host="localhost", port=8080, debug=True)
