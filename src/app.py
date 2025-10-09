@@ -94,9 +94,17 @@ class ToDoAPI(MethodView):
         else:
             return jsonify(),HTTPStatus.ACCEPTED
         
+    def patch(self, task_id:int) -> Response:
+        task = request.json
+        if self.controller.edit_task(task,task_id) == ValueError:
+            return jsonify(),HTTPStatus.BAD_REQUEST
+        else:
+            return jsonify(),HTTPStatus.ACCEPTED
+        
 ToDoView = ToDoAPI.as_view('ToDoAPI')
-app.add_url_rule('/get/', view_func=ToDoView)
-app.add_url_rule('/post/', view_func=ToDoView)
+app.add_url_rule('/getTask/', view_func=ToDoView)
+app.add_url_rule('/postTask/', view_func=ToDoView)
+app.add_url_rule('/patchTask/<int:task_id>', view_func=ToDoView)
 
 if __name__ == '__main__':
     app.run()
