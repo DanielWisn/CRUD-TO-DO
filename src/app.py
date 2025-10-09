@@ -45,36 +45,6 @@ settings = Settings(
 
 app = AppFlask(__name__, settings=settings)
 
-# @app.get("/hello")
-# def hello_database() -> None:
-    # user = User(username="Test",role="Admin")
-    # task = Task(task_name="test",user_id=1,due_date="2025-10-13")
-    # current_app._session.add(task)
-    # current_app._session.add(user)
-    # current_app._session.commit()
-
-# @app.post("/addtask")
-# def add_task() -> HTTPStatus:
-#     repository = TaskRepository()
-#     controller = TaskController(repository=repository)
-#     task = request.json
-#     if controller.add_task(task) == ValueError:
-#         return jsonify(),HTTPStatus.BAD_REQUEST
-#     else:
-#         return jsonify(),HTTPStatus.ACCEPTED
-    
-# @app.get("/gettasks")
-# def get_tasks() -> HTTPStatus:
-#     repository = TaskRepository()
-#     controller = TaskController(repository=repository)
-#     data = controller.get_tasks()
-#     if data == ValueError:
-#         return jsonify(),HTTPStatus.BAD_REQUEST
-#     else:
-#         return data, HTTPStatus.OK
-
-# app.run(host="localhost", port=8080, debug=True)
-
 class ToDoAPI(MethodView):
     def __init__(self) -> None:
         self.repository = TaskRepository()
@@ -101,10 +71,17 @@ class ToDoAPI(MethodView):
         else:
             return jsonify(),HTTPStatus.ACCEPTED
         
+    def delete(self, task_id:int) -> Response:
+        if self.controller.delete_task(task_id) == ValueError:
+            return jsonify(),HTTPStatus.BAD_REQUEST
+        else:
+            return jsonify(),HTTPStatus.ACCEPTED
+        
 ToDoView = ToDoAPI.as_view('ToDoAPI')
 app.add_url_rule('/getTask/', view_func=ToDoView)
 app.add_url_rule('/postTask/', view_func=ToDoView)
 app.add_url_rule('/patchTask/<int:task_id>', view_func=ToDoView)
+app.add_url_rule('/deleteTask/<int:task_id>', view_func=ToDoView)
 
 if __name__ == '__main__':
     app.run()

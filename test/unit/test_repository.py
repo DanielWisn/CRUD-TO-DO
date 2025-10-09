@@ -140,3 +140,29 @@ def test_edit_task_returns_error_when_task_dosent_exist(app_with_mock_session: t
     mock_session.get.return_value = None
 
     assert TaskRepository.edit_task(task_data,1) == ValueError
+
+def test_delete_task(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
+    mock_session = app_with_mock_session[1]
+    fake_task = MagicMock(spec=Task)
+    fake_task.id = 1
+    fake_task.task_name = "Test"
+    fake_task.user_id = 1
+    fake_task.created_at = datetime(2025, 10, 9)
+    fake_task.status = StatusEnum.pending
+    fake_task.due_date = datetime(2025, 10, 14)
+    fake_task.priority = PriorityEnum.high
+
+    mock_session.get.return_value = fake_task
+
+    TaskRepository.delete_task(1)
+
+    mock_session.get.assert_called_with(Task, 1)
+    mock_session.delete.assert_called_with(fake_task)
+    mock_session.commit.assert_called()
+
+def test_delete_task_task_dosent_exist(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
+    mock_session = app_with_mock_session[1]
+
+    mock_session.get.return_value = None
+    
+    assert TaskRepository.delete_task(1) == ValueError

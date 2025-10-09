@@ -35,7 +35,7 @@ class TaskRepository:
         return tasks_list
     
     @staticmethod
-    def edit_task(task: dict,task_id:int, priority: bool = False, status: bool = False) -> None:
+    def edit_task(task: dict,task_id:int, priority: bool = False, status: bool = False) -> None | ValueError:
         task_kwargs = {
             "task_name": task["task_name"],
             "user_id": task["user_id"],
@@ -55,4 +55,13 @@ class TaskRepository:
             current_app._session.commit()
             new_task = Task(**task_kwargs)
             current_app._session.add(new_task)
+            current_app._session.commit()
+
+    @staticmethod
+    def delete_task(task_id:int) -> None | ValueError:
+        task_to_delete = current_app._session.get(Task,task_id)
+        if(task_to_delete == None):
+            return ValueError
+        else:
+            current_app._session.delete(task_to_delete)
             current_app._session.commit()

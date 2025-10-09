@@ -81,3 +81,25 @@ def test_TaskController_edit_task_returns_error_from_repository(controller:TaskC
     repository.edit_task.return_value = ValueError
     actual = controller.edit_task({"task_name":"test","user_id":2,"due_date":"2025-10-13"},1)
     assert ValueError == actual
+
+def test_TaskController_delete_task_returns_from_repository(controller:TaskController, repository: Mock) -> None:
+    repository.delete_task.return_value = None
+    actual = controller.delete_task(1)
+    expected = None
+    assert expected == actual
+
+def test_TaskController_delete_task_returns_error_from_repository(controller:TaskController, repository: Mock) -> None:
+    repository.delete_task.return_value = ValueError
+    actual = controller.delete_task(1)
+    expected = ValueError
+    assert expected == actual
+
+def test_TaskController_delete_task_returns_error_when_id_none(controller:TaskController) -> None:
+    actual = controller.delete_task(None)
+    expected = ValueError
+    assert expected == actual
+
+def test_TaskController_delete_task_returns_error_when_id_not_int(controller:TaskController) -> None:
+    actual = controller.delete_task("1")
+    expected = ValueError
+    assert expected == actual

@@ -74,3 +74,10 @@ class TaskController:
         
         if self._repository.edit_task(task,task_id,add_priority,add_status) == ValueError:
             return ValueError
+
+    def delete_task(self,task_id:int) -> None | ValueError:
+        if task_id == None or isinstance(task_id,int) == False:
+            return ValueError
+        
+        if self._repository.delete_task(task_id) == ValueError:
+            return ValueError
