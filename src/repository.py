@@ -1,5 +1,5 @@
 from flask import current_app
-from src.models import Task, User
+from models import Task, User
 
 class TaskRepository:
     @staticmethod
@@ -9,7 +9,7 @@ class TaskRepository:
             "user_id": task["user_id"],
             "due_date": task["due_date"]
         }
-
+    
         if priority:
             task_kwargs["priority"] = task["priority"]
         if status:

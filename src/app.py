@@ -1,11 +1,12 @@
 from typing import Any
-from flask import Flask, current_app, jsonify, request
+from flask import Flask, jsonify, request, Response
 from sqlalchemy import create_engine
 from dataclasses import dataclass
 from sqlalchemy.orm import scoped_session, sessionmaker
 from http import HTTPStatus
+from flask.views import MethodView
 
-from models import Base, User, Task
+from models import Base
 from controller import TaskController
 from repository import TaskRepository
 
@@ -52,24 +53,50 @@ app = AppFlask(__name__, settings=settings)
     # current_app._session.add(user)
     # current_app._session.commit()
 
-@app.post("/addtask")
-def add_task() -> HTTPStatus:
-    repository = TaskRepository()
-    controller = TaskController(repository=repository)
-    task = request.json
-    if controller.add_task(task) == ValueError:
-        return jsonify(),HTTPStatus.BAD_REQUEST
-    else:
-        return jsonify(),HTTPStatus.ACCEPTED
+# @app.post("/addtask")
+# def add_task() -> HTTPStatus:
+#     repository = TaskRepository()
+#     controller = TaskController(repository=repository)
+#     task = request.json
+#     if controller.add_task(task) == ValueError:
+#         return jsonify(),HTTPStatus.BAD_REQUEST
+#     else:
+#         return jsonify(),HTTPStatus.ACCEPTED
     
-@app.get("/gettasks")
-def get_tasks() -> HTTPStatus:
-    repository = TaskRepository()
-    controller = TaskController(repository=repository)
-    data = controller.get_tasks()
-    if data == ValueError:
-        return jsonify(),HTTPStatus.BAD_REQUEST
-    else:
-        return data, HTTPStatus.OK
+# @app.get("/gettasks")
+# def get_tasks() -> HTTPStatus:
+#     repository = TaskRepository()
+#     controller = TaskController(repository=repository)
+#     data = controller.get_tasks()
+#     if data == ValueError:
+#         return jsonify(),HTTPStatus.BAD_REQUEST
+#     else:
+#         return data, HTTPStatus.OK
 
-app.run(host="localhost", port=8080, debug=True)
+# app.run(host="localhost", port=8080, debug=True)
+
+class ToDoAPI(MethodView):
+    def __init__(self) -> None:
+        self.repository = TaskRepository()
+        self.controller = TaskController(self.repository)
+    
+    def get(self) -> Response:
+        data = self.controller.get_tasks()
+        if data == ValueError:
+            return jsonify(),HTTPStatus.BAD_REQUEST
+        else:
+            return data, HTTPStatus.OK
+
+    def post(self) -> Response:
+        task = request.json
+        if self.controller.add_task(task) == ValueError:
+            return jsonify(),HTTPStatus.BAD_REQUEST
+        else:
+            return jsonify(),HTTPStatus.ACCEPTED
+        
+ToDoView = ToDoAPI.as_view('ToDoAPI')
+app.add_url_rule('/get/', view_func=ToDoView)
+app.add_url_rule('/post/', view_func=ToDoView)
+
+if __name__ == '__main__':
+    app.run()

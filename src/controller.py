@@ -1,5 +1,5 @@
-from src.repository import TaskRepository
-from src.models import PriorityEnum , StatusEnum
+from repository import TaskRepository
+from models import PriorityEnum , StatusEnum
 
 class TaskController:
     def __init__(self, repository : TaskRepository) -> None:
