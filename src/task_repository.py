@@ -1,26 +1,27 @@
 from flask import current_app
 from src.models import Task, User
+from src.repository_interface import Repository
 
-class TaskRepository:
+class TaskRepository(Repository):
     @staticmethod
-    def add_task(task: dict, priority: bool = False, status: bool = False) -> None:
+    def post(data: dict) -> None:
         task_kwargs = {
-            "task_name": task["task_name"],
-            "user_id": task["user_id"],
-            "due_date": task["due_date"]
+            "task_name": data["task_name"],
+            "user_id": data["user_id"],
+            "due_date": data["due_date"]
         }
     
-        if priority:
-            task_kwargs["priority"] = task["priority"]
-        if status:
-            task_kwargs["status"] = task["status"]
+        if data["priority"] is not None:
+            task_kwargs["priority"] = data["priority"]
+        if data["status"] is not None:
+            task_kwargs["status"] = data["status"]
 
         new_task = Task(**task_kwargs)
         current_app._session.add(new_task)
         current_app._session.commit()
 
     @staticmethod
-    def get_tasks() -> list[dict]:
+    def get() -> list[dict]:
         tasks = Task.query.all()
         tasks_list = []
         for task in tasks:
@@ -35,19 +36,19 @@ class TaskRepository:
         return tasks_list
     
     @staticmethod
-    def edit_task(task: dict,task_id:int, priority: bool = False, status: bool = False) -> None | ValueError:
+    def edit(data: dict,id:int) -> None | ValueError:
         task_kwargs = {
-            "task_name": task["task_name"],
-            "user_id": task["user_id"],
-            "due_date": task["due_date"]
+            "task_name": data["task_name"],
+            "user_id": data["user_id"],
+            "due_date": data["due_date"]
         }
     
-        if priority:
-            task_kwargs["priority"] = task["priority"]
-        if status:
-            task_kwargs["status"] = task["status"]
+        if data["priority"] is not None:
+            task_kwargs["priority"] = data["priority"]
+        if data["status"] is not None:
+            task_kwargs["status"] = data["status"]
 
-        task_to_edit = current_app._session.get(Task,task_id)
+        task_to_edit = current_app._session.get(Task,id)
         if(task_to_edit == None):
             return ValueError
         else:
@@ -58,8 +59,8 @@ class TaskRepository:
             current_app._session.commit()
 
     @staticmethod
-    def delete_task(task_id:int) -> None | ValueError:
-        task_to_delete = current_app._session.get(Task,task_id)
+    def delete(id:int) -> None | ValueError:
+        task_to_delete = current_app._session.get(Task,id)
         if(task_to_delete == None):
             return ValueError
         else:

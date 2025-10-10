@@ -7,8 +7,8 @@ from http import HTTPStatus
 from flask.views import MethodView
 
 from models import Base
-from controller import TaskController
-from repository import TaskRepository
+from task_controller import TaskController
+from task_repository import TaskRepository
 
 @dataclass
 class Settings:

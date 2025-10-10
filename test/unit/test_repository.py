@@ -1,6 +1,6 @@
 from pytest import fixture
 from unittest.mock import MagicMock, patch
-from src.repository import TaskRepository
+from src.task_repository import TaskRepository
 from src.models import Task, StatusEnum, PriorityEnum
 from datetime import datetime
 from flask import Flask
@@ -12,16 +12,18 @@ def app_with_mock_session():
         app._session = MagicMock()
         yield app, app._session
 
-def test_add_task(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
+def test_post(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
     mock_session = app_with_mock_session[1]
 
     task_data = {
         "task_name": "Test",
         "user_id": 1,
         "due_date": datetime(2025, 10, 14),
+        "priority": None,
+        "status": None
     }
 
-    TaskRepository.add_task(task_data)
+    TaskRepository.post(task_data)
 
     args = mock_session.add.call_args[0]
     task_obj = args[0]
@@ -30,17 +32,18 @@ def test_add_task(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
     assert task_obj.due_date == datetime(2025, 10, 14)
     mock_session.commit.assert_called()
 
-def test_add_task_with_status(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
+def test_post_with_status(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
     mock_session = app_with_mock_session[1]
 
     task_data = {
         "task_name": "Test",
         "user_id": 1,
         "due_date": datetime(2025, 10, 14),
-        "status": StatusEnum.pending
+        "status": StatusEnum.pending,
+        "priority": None
     }
 
-    TaskRepository.add_task(task_data,status=True)
+    TaskRepository.post(task_data)
 
     args = mock_session.add.call_args[0]
     task_obj = args[0]
@@ -51,17 +54,18 @@ def test_add_task_with_status(app_with_mock_session: tuple[Flask, MagicMock]) ->
 
     mock_session.commit.assert_called()
 
-def test_add_task_with_priority(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
+def test_post_with_priority(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
     mock_session = app_with_mock_session[1]
 
     task_data = {
         "task_name": "Test",
         "user_id": 1,
         "due_date": datetime(2025, 10, 14),
-        "priority": PriorityEnum.low
+        "priority": PriorityEnum.low,
+        "status": None
     }
 
-    TaskRepository.add_task(task_data,priority=True)
+    TaskRepository.post(task_data)
 
     args = mock_session.add.call_args[0]
     task_obj = args[0]
@@ -72,7 +76,7 @@ def test_add_task_with_priority(app_with_mock_session: tuple[Flask, MagicMock]) 
 
     mock_session.commit.assert_called()
 
-def test_get_tasks() -> None:
+def test_get() -> None:
     fake_task = MagicMock(spec=Task)
     fake_task.task_name = "Test"
     fake_task.user_id = 1
@@ -84,7 +88,7 @@ def test_get_tasks() -> None:
     Task.query = MagicMock()
     Task.query.all.return_value = [fake_task]
 
-    tasks = TaskRepository.get_tasks()
+    tasks = TaskRepository.get()
 
     task_dict = tasks[0]
     assert task_dict["task_name"] == "Test"
@@ -94,7 +98,7 @@ def test_get_tasks() -> None:
     assert task_dict["status"] == "pending"
     assert task_dict["priority"] == "high"
 
-def test_edit_task(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
+def test_edit(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
     mock_session = app_with_mock_session[1]
     fake_task = MagicMock(spec=Task)
     fake_task.id = 1
@@ -115,7 +119,7 @@ def test_edit_task(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
         "priority": PriorityEnum.low
     }
 
-    TaskRepository.edit_task(task_data,1,priority=True,status=True)
+    TaskRepository.edit(task_data,1)
 
     args = mock_session.add.call_args[0]
     task_obj = args[0]
@@ -128,20 +132,22 @@ def test_edit_task(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
     assert task_obj.priority == PriorityEnum.low
     mock_session.commit.assert_called()
 
-def test_edit_task_returns_error_when_task_dosent_exist(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
+def test_edit_returns_error_when_task_dosent_exist(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
     mock_session = app_with_mock_session[1]
 
     task_data = {
         "task_name": "AlsoTest",
         "user_id": 1,
         "due_date": datetime(2025, 10, 16),
+        "priority": None,
+        "status": None
     }
 
     mock_session.get.return_value = None
 
-    assert TaskRepository.edit_task(task_data,1) == ValueError
+    assert TaskRepository.edit(task_data,1) == ValueError
 
-def test_delete_task(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
+def test_delete(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
     mock_session = app_with_mock_session[1]
     fake_task = MagicMock(spec=Task)
     fake_task.id = 1
@@ -154,15 +160,15 @@ def test_delete_task(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
 
     mock_session.get.return_value = fake_task
 
-    TaskRepository.delete_task(1)
+    TaskRepository.delete(1)
 
     mock_session.get.assert_called_with(Task, 1)
     mock_session.delete.assert_called_with(fake_task)
     mock_session.commit.assert_called()
 
-def test_delete_task_task_dosent_exist(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
+def test_delete_task_dosent_exist(app_with_mock_session: tuple[Flask, MagicMock]) -> None:
     mock_session = app_with_mock_session[1]
 
     mock_session.get.return_value = None
     
-    assert TaskRepository.delete_task(1) == ValueError
+    assert TaskRepository.delete(1) == ValueError
