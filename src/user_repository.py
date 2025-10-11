@@ -1,11 +1,16 @@
 from flask import current_app
-from models import User
-from repository_interface import Repository
+from src.models import User
+from src.repository_interface import Repository
 
 class UserRepository(Repository):
     @staticmethod
     def post(data: dict) -> None:
-        new_user = User(data)
+        user_kwargs = {
+            "username": data["username"],
+            "role": data["role"]
+        }
+
+        new_user = User(**user_kwargs)
         current_app._session.add(new_user)
         current_app._session.commit()
 
@@ -30,7 +35,13 @@ class UserRepository(Repository):
         else:
             current_app._session.delete(user_to_edit)
             current_app._session.commit()
-            new_user = User(data)
+            
+            user_kwargs = {
+                "username": data["username"],
+                "role": data["role"]
+            }
+
+            new_user = User(**user_kwargs)
             current_app._session.add(new_user)
             current_app._session.commit()
 

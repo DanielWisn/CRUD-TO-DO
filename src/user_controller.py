@@ -1,5 +1,5 @@
-from user_repository import UserRepository
-from controller_interface import Controller
+from src.user_repository import UserRepository
+from src.controller_interface import Controller
 
 class UserController(Controller):
     def __init__(self, repository : UserRepository) -> None:
