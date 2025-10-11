@@ -17,13 +17,9 @@ class TaskController(Controller):
         if task_name is None or user_id is None or due_date is None:
             return ValueError
 
-        add_priority = False
-        add_status = False
-
         try:
             if data["status"] != None:
                 data["status"] = StatusEnum(data["status"])
-                add_status = True
         except KeyError:
             data["status"] = None
         except ValueError:
@@ -31,13 +27,12 @@ class TaskController(Controller):
         try:
             if data["priority"] != None:
                 data["priority"] = PriorityEnum(data["priority"])
-                add_priority = True
         except KeyError:
             data["priority"] = None
         except ValueError:
             return ValueError
         
-        self._repository.post(data,add_priority,add_status)
+        self._repository.post(data)
 
     def get(self) -> list[dict]:
         return self._repository.get()
@@ -50,7 +45,7 @@ class TaskController(Controller):
         except KeyError:
             return ValueError
 
-        if task_name is None or user_id is None or due_date is None:
+        if task_name is None or user_id is None or due_date is None or id is None:
             return ValueError
 
         try:

@@ -1,5 +1,5 @@
 from flask import current_app
-from src.models import Task, User
+from src.models import Task
 from src.repository_interface import Repository
 
 class TaskRepository(Repository):

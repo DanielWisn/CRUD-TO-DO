@@ -1,5 +1,5 @@
 from pytest import fixture
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 from src.task_repository import TaskRepository
 from src.models import Task, StatusEnum, PriorityEnum
 from datetime import datetime

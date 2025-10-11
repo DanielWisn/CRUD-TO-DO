@@ -1,14 +1,15 @@
 from typing import Any
-from flask import Flask, jsonify, request, Response
+from flask import Flask
 from sqlalchemy import create_engine
 from dataclasses import dataclass
 from sqlalchemy.orm import scoped_session, sessionmaker
-from http import HTTPStatus
-from flask.views import MethodView
+from api_intefrace import BaseAPI
 
 from models import Base
 from task_controller import TaskController
 from task_repository import TaskRepository
+from user_controller import UserController
+from user_repository import UserRepository
 
 @dataclass
 class Settings:
@@ -45,43 +46,25 @@ settings = Settings(
 
 app = AppFlask(__name__, settings=settings)
 
-class ToDoAPI(MethodView):
-    def __init__(self) -> None:
-        self.repository = TaskRepository()
-        self.controller = TaskController(self.repository)
-    
-    def get(self) -> Response:
-        data = self.controller.get_tasks()
-        if data == ValueError:
-            return jsonify(),HTTPStatus.BAD_REQUEST
-        else:
-            return data, HTTPStatus.OK
+class TaskAPI(BaseAPI):
+    def __init__(self):
+        super().__init__(TaskController(TaskRepository()))
 
-    def post(self) -> Response:
-        task = request.json
-        if self.controller.add_task(task) == ValueError:
-            return jsonify(),HTTPStatus.BAD_REQUEST
-        else:
-            return jsonify(),HTTPStatus.ACCEPTED
-        
-    def patch(self, task_id:int) -> Response:
-        task = request.json
-        if self.controller.edit_task(task,task_id) == ValueError:
-            return jsonify(),HTTPStatus.BAD_REQUEST
-        else:
-            return jsonify(),HTTPStatus.ACCEPTED
-        
-    def delete(self, task_id:int) -> Response:
-        if self.controller.delete_task(task_id) == ValueError:
-            return jsonify(),HTTPStatus.BAD_REQUEST
-        else:
-            return jsonify(),HTTPStatus.ACCEPTED
-        
-ToDoView = ToDoAPI.as_view('ToDoAPI')
-app.add_url_rule('/getTask/', view_func=ToDoView)
-app.add_url_rule('/postTask/', view_func=ToDoView)
-app.add_url_rule('/patchTask/<int:task_id>', view_func=ToDoView)
-app.add_url_rule('/deleteTask/<int:task_id>', view_func=ToDoView)
+class UserAPI(BaseAPI):
+    def __init__(self):
+        super().__init__(UserController(UserRepository()))
+
+TaskView = TaskAPI.as_view('TaskAPI')
+UserView = UserAPI.as_view('UserView')
+app.add_url_rule('/getTask/', view_func=TaskView, methods=['GET'])
+app.add_url_rule('/postTask/', view_func=TaskView, methods=['POST'])
+app.add_url_rule('/patchTask/<int:item_id>', view_func=TaskView, methods=['PATCH'])
+app.add_url_rule('/deleteTask/<int:item_id>', view_func=TaskView, methods=['DELETE'])
+
+app.add_url_rule('/getUser/', view_func=UserView, methods=['GET'])
+app.add_url_rule('/postUser/', view_func=UserView, methods=['POST'])
+app.add_url_rule('/patchUser/<int:item_id>', view_func=UserView, methods=['PATCH'])
+app.add_url_rule('/deleteUser/<int:item_id>', view_func=UserView, methods=['DELETE'])
 
 if __name__ == '__main__':
     app.run()

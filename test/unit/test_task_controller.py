@@ -69,6 +69,10 @@ def test_TaskController_edit_returns_error_with_none(controller:TaskController) 
     actual = controller.edit({"user_id":2,"status":"in-progress","due_date":"2025-10-13"},1)
     assert ValueError == actual
 
+def test_TaskController_edit_returns_error_with_id_none(controller:TaskController) -> None:
+    actual = controller.edit({"task_name":"test","user_id":2,"due_date":"2025-10-13"},None)
+    assert ValueError == actual
+
 def test_TaskController_edit_returns_error_with_wrong_priority(controller:TaskController) -> None:
     actual = controller.edit({"task_name":"test","user_id":2,"due_date":"2025-10-13","priority":"error"},1)
     assert ValueError == actual
