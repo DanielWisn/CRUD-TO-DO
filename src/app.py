@@ -47,15 +47,18 @@ settings = Settings(
 app = AppFlask(__name__, settings=settings)
 
 class TaskAPI(BaseAPI):
-    def __init__(self):
-        super().__init__(TaskController(TaskRepository()))
+    def __init__(self, controller):
+        super().__init__(controller)
 
 class UserAPI(BaseAPI):
-    def __init__(self):
-        super().__init__(UserController(UserRepository()))
+    def __init__(self, controller):
+        super().__init__(controller)
 
-TaskView = TaskAPI.as_view('TaskAPI')
-UserView = UserAPI.as_view('UserView')
+TaskController = TaskController(TaskRepository())
+UserController = UserController(UserRepository())
+
+TaskView = TaskAPI.as_view('TaskAPI', controller=TaskController)
+UserView = UserAPI.as_view('UserView', controller=UserController)
 app.add_url_rule('/getTask/', view_func=TaskView, methods=['GET'])
 app.add_url_rule('/postTask/', view_func=TaskView, methods=['POST'])
 app.add_url_rule('/patchTask/<int:item_id>', view_func=TaskView, methods=['PATCH'])
